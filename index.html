@@ -113,6 +113,30 @@ color:#80edff;
 margin-left:18px;
 pointer-events:auto;
 }
+body>canvas {
+position:fixed;
+inset:0;
+width:100%;
+height:100%;
+touch-action:manipulation;
+}
+#steeringSetup {
+background:#0b192d;
+padding:9px;
+border-radius:12px;
+margin:12px 0;
+font-size:14px;
+line-height:1.4;
+}
+#steeringSetup p { margin:4px 0; color:#cfdef0; }
+#tiltSwitch, #useTouch { background:#60e6ff; pointer-events:auto; }
+#tiltSwitch:disabled { opacity:.7; }
+@media (max-width:480px) {
+#mainMenu { padding:14px; font-size:14px; }
+#mainMenu h1 { margin-top:8px; }
+#mainMenu button { padding:11px 8px; font-size:12px; }
+#useTouch { padding:12px 7px; font-size:12px; }
+}
 #gearbox {
 position:absolute;
 bottom:15px;
@@ -148,6 +172,8 @@ max-height:90vh;
 overflow:auto;
 }
 h1 { color:#ffd447; }
+.owner { margin:-12px 0 18px; color:#b9cae0; font-size:14px; }
+.owner strong { color:#ffd447; }
 #toast {
 position:absolute;
 top:30%;
@@ -223,6 +249,114 @@ border-radius:8px;
 pointer-events:none;
 }
 }
+/* The launch artwork uses no external assets and can run before WebGL is ready. */
+.launchArt,.mobileOnly,.launchHelp>summary { display:none; }
+.launchActions { border:0; padding:0; margin:0; min-width:0; }
+.launchActions:disabled, .launch:not(.ready) #steeringSetup { display:none; }
+.loadStatus { color:#afcde5; font-size:14px; }
+.loadingTrack { margin:12px auto; height:4px; max-width:320px; border-radius:4px; background:#263d62; overflow:hidden; }
+.loadingTrack::before {
+content:""; display:block; width:40%; height:100%; background:#60e6ff;
+animation:loading 1s ease-in-out infinite alternate;
+}
+@keyframes loading { to { transform:translateX(150%); } }
+@keyframes driveIn {
+from { transform:translateX(-110%); }
+70% { transform:translateX(3%); }
+to { transform:translateX(0); }
+}
+@keyframes engine { to { transform:translateY(1.8px); } }
+@keyframes spinWheel { to { transform:rotate(360deg); } }
+@keyframes passRoad { to { transform:translateX(-120px); } }
+@keyframes passCity { to { transform:translateX(-480px); } }
+@media (max-width:680px), (pointer:coarse), (max-height:520px) and (orientation:landscape) {
+#mainMenu.launch {
+width:100%; max-height:none; height:100%; padding:0; border-radius:0;
+background:#080f24; overscroll-behavior:contain;
+}
+.launchLayout {
+display:flex; flex-direction:column; min-height:100%; margin:auto;
+}
+.launchArt {
+display:block; position:relative; isolation:isolate; overflow:hidden;
+flex:1 0 clamp(244px,42svh,390px);
+background:linear-gradient(#060e29 1%,#243374 32%,#904884 50%,#fc7863 67%,#ffbc63 76%,#080f24 77%);
+}
+.launchArt::before {
+content:""; position:absolute; inset:0 0 40%;
+background:radial-gradient(1px 1px at 20% 32%,#fff9,transparent) 0 0/51px 47px,
+radial-gradient(1.5px 1.5px at 85% 75%,#fffa,transparent) 0 0/83px 93px;
+}
+.sunset {
+position:absolute; height:46%; aspect-ratio:1; top:34%; left:64%; transform:translateX(-50%);
+border-radius:50%; background:linear-gradient(#fff6a0,#ffab47 45%,#ff4762 88%);
+box-shadow:0 0 45px #ff995999;
+}
+.skyline { position:absolute; inset:auto 0 0; width:100%; height:64%; }
+.cityBlocks { animation:passCity 26s linear infinite; }
+.laneStripes { animation:passRoad .36s linear infinite; }
+.heroCar {
+position:absolute; bottom:4%; left:0; width:100%; height:44%;
+animation:driveIn 1.15s cubic-bezier(.24,.78,.38,1) both;
+}
+.carShell { animation:engine .32s ease-in-out infinite alternate; }
+.spokes { transform-box:fill-box; transform-origin:center; animation:spinWheel 1s linear infinite; }
+.launchArt::after {
+content:""; position:absolute; inset:88% 0 0; background:linear-gradient(transparent,#080f24); pointer-events:none;
+}
+.launchLogo {
+position:absolute; inset:0 0 54%; display:flex; flex-direction:column;
+align-items:center; justify-content:center; padding-top:max(env(safe-area-inset-top),8px);
+transform:skewX(-12deg); font:1000 clamp(44px,min(18vw,9.3svh),95px)/.84 'Arial Black',Arial,sans-serif;
+letter-spacing:-.026em; -webkit-text-stroke:.025em;
+text-shadow:0 .065em #29387c,0 .125em #101739,0 .15em .24em #060c2c99;
+}
+.launchLogo span:first-child { margin-left:-.38em; }
+.launchLogo span:last-child { color:#ffda42; margin-left:.38em; text-shadow:0 .065em #b8502c,0 .125em #161533; }
+.launchLogo b {
+display:inline-block; font-size:.37em; letter-spacing:-.03em; color:#0c1636;
+vertical-align:top; padding:.24em .19em; margin:.13em 0 0 .32em;
+background:#66eaff; border-radius:4px; text-shadow:none; box-shadow:0 .14em #163a71;
+}
+.launchBody {
+width:min(100%,460px); margin:0 auto; padding:10px 20px max(env(safe-area-inset-bottom),18px);
+display:flex; flex-direction:column; gap:14px; justify-content:center;
+}
+.launch .desktopOnly { display:none; }
+.launch .mobileOnly { display:inline; }
+.launch .owner { order:6; margin:0; color:#9faecc; font-size:13px; }
+.launch .owner strong { color:#ffdb59; }
+.launchActions:enabled { display:grid; grid-template-columns:1.65fr 1fr; gap:10px; }
+#mainMenu.launch .launchActions button {
+margin:0; padding:0; height:clamp(48px,7svh,62px); border-radius:14px;
+font-size:clamp(13px,3.8vw,17px); font-weight:900; letter-spacing:.02em;
+}
+.startRace { background:linear-gradient(#ffe25c,#ffbd26); box-shadow:0 4px #bf6815; }
+.startRace .mobileOnly { margin-left:6px; font-size:1.25em; }
+.openGarage { background:#1c2b48; color:#edf5ff; border:1px solid #42587e; box-shadow:0 4px #10172d; }
+.launchActions button:active { transform:translateY(2px); }
+.launch #steeringSetup { order:2; margin:5px 0 0; border:1px solid #233858; background:#101d36; padding:11px; }
+.launch #steeringStatus { margin:9px auto 0; font-size:13px; color:#bccce6; }
+#mainMenu.launch #tiltSwitch { margin:0; padding:9px 17px; border-radius:20px; font-size:12px; }
+.launchHelp { order:3; color:#c6d6ed; font-size:14px; line-height:1.4; }
+.launchHelp>summary { display:list-item; color:#e6eeff; cursor:pointer; font-weight:bold; }
+.loadStatus:not([hidden]) {
+order:1; min-height:clamp(156px,21svh,186px);
+display:flex; flex-direction:column; justify-content:center; align-items:center;
+}
+.loadingTrack { width:90%; }
+}
+@media (orientation:landscape) and (max-height:520px), (orientation:landscape) and (pointer:coarse) {
+#mainMenu.launch { width:100%; height:100%; max-height:none; }
+.launchLayout { flex-direction:row; }
+.launchArt { flex:1; min-height:280px; }
+.launchLogo { font-size:clamp(40px,min(8.2vw,17svh),90px); }
+.launchBody { width:48%; max-width:430px; padding:16px; gap:10px; }
+#mainMenu.launch .launchActions button { font-size:13px; }
+}
+@media (prefers-reduced-motion:reduce) {
+.launchArt *, .loadingTrack::before { animation:none; }
+}
 </style>
 </head>
 <body>
@@ -236,6 +370,7 @@ SCORE: <span id="score">0</span>
 </div>
 </div>
 <button id="garageButton" onclick="openGarage()">🏎️ GARAGE</button>
+<button id="useTouch" hidden>USE TOUCH</button>
 <div id="dashboard">
 <svg id="speedometer" viewBox="0 0 220 184" fill="white" text-anchor="middle" font-weight="bold" aria-label="Speedometer in km/h">
 <defs>
@@ -282,17 +417,125 @@ SCORE: <span id="score">0</span>
 <div id="toast"></div>
 </div>
 <div id="overlay">
-<div class="card" id="mainMenu">
-<h1>TURBO ROAD</h1>
-<p>Welcome to the ultimate 3D racing game!</p>
+<div class="card launch" id="mainMenu">
+<div class="launchLayout">
+<div class="launchArt" role="img" aria-label="Turbo Road 3D">
+<div class="sunset"></div>
+<svg class="skyline" viewBox="0 0 480 256" preserveAspectRatio="none">
+<defs>
+<linearGradient id="asphalt" x2="0" y2="1">
+<stop stop-color="#674474"/><stop offset=".24" stop-color="#2f3157"/><stop offset="1" stop-color="#080f24"/>
+</linearGradient>
+<pattern id="cityWindows" width="22" height="17" patternUnits="userSpaceOnUse">
+<path fill="#ffd498" d="M1 1h3v2H1z M7 1h3v2H7z M14 7h3v2h-3z"/>
+<path fill="#70cdff" d="M1 7h3v2H1z M8 13h3v2H8z M14 13h3v2h-3z"/>
+</pattern>
+<path id="buildings" d="M0 167V98h17V77h12V65h3v12h11v36h10V93h19V51h7V41h4V25h2v16h4v10h7v44h9V71h23v36h11V88h17V64h21v46h12v-9h19V84h13V73h8v11h8v27h10V96h13v19h13V86h21v23h12V98h15V70h17v35h15V89h19V62h11V45h2v17h7v45h12V76h17v22h10V56h26v45h8V88h25v79Z"/>
+<g id="cityRow">
+<use href="#buildings" fill="#1f2049"/>
+<use href="#buildings" fill="url(#cityWindows)" opacity=".74"/>
+</g>
+</defs>
+<path fill="#753e75" d="M0 87L41 42 108 78 153 63 248 108 317 75 364 85 436 43 480 64V150H0Z"/>
+<path fill="#443365" d="M0 100L81 83 155 114 230 96 308 122 403 78 480 95V165H0Z"/>
+<g class="cityBlocks"><use href="#cityRow"/><use href="#cityRow" x="480"/></g>
+<path fill="#0f1436" d="M0 132h480v38H0z"/>
+<path stroke="#f28394" stroke-width="3" d="M0 133h480"/>
+<path stroke="#6483da" stroke-width="2" d="M0 142h480"/>
+<path fill="url(#asphalt)" d="M0 153h480v103H0z"/>
+<path stroke="#ffb471" stroke-width="3" d="M0 155h480"/>
+<g class="laneStripes" fill="none" stroke-dasharray="70 50">
+<path stroke="#7c8dc1" stroke-width="3" d="M0 178h600"/>
+<path stroke="#a6afd5" stroke-width="5" d="M0 221h600"/>
+<path stroke="#4e5488" stroke-width="3" d="M-50 239h650"/>
+</g>
+</svg>
+<div class="launchLogo"><span>TURBO</span><span>ROAD<b>3D</b></span></div>
+<svg class="heroCar" viewBox="0 0 480 160">
+<defs>
+<linearGradient id="scarlet" x2="0" y2="1">
+<stop stop-color="#ffb582"/><stop offset=".14" stop-color="#ff5448"/><stop offset=".55" stop-color="#ff3043"/>
+<stop offset=".6" stop-color="#d71a3d"/><stop offset="1" stop-color="#761039"/>
+</linearGradient>
+<linearGradient id="carGlass" x1="0" y1="1" x2=".75" y2="0">
+<stop stop-color="#101332"/><stop offset=".65" stop-color="#283660"/><stop offset="1" stop-color="#85cffa"/>
+</linearGradient>
+<linearGradient id="lightTrail"><stop stop-color="#ff4376" stop-opacity="0"/><stop offset="1" stop-color="#ff6875"/></linearGradient>
+<linearGradient id="headBeam"><stop stop-color="#ffffe2"/><stop offset="1" stop-color="#fff4bb" stop-opacity="0"/></linearGradient>
+<radialGradient id="groundShade"><stop stop-color="#030615"/><stop offset="1" stop-color="#030615" stop-opacity="0"/></radialGradient>
+<g id="rim">
+<circle r="32" fill="#0a0d1d" stroke="#1c1b33" stroke-width="3"/>
+<circle r="23" fill="#212639" stroke="#c2d4ed" stroke-width="2.5"/>
+<circle r="16" fill="#575f76" stroke="#101428" stroke-width="3"/>
+<path d="M-14-8A16 16 0 0 0-14 8" stroke="#ff4042" stroke-width="6"/>
+<g class="spokes" fill="#cbd7ed">
+<path id="spoke" d="M-3 0L-6-21H1L3-4Z"/>
+<use href="#spoke" transform="rotate(60)"/><use href="#spoke" transform="rotate(120)"/>
+<use href="#spoke" transform="rotate(180)"/><use href="#spoke" transform="rotate(240)"/>
+<use href="#spoke" transform="rotate(300)"/>
+</g>
+<circle r="6" fill="#14172a" stroke="#97abc9" stroke-width="2"/>
+<circle r="2.5" fill="#ffd447"/>
+</g>
+</defs>
+<ellipse cx="235" cy="141" rx="216" ry="16" fill="url(#groundShade)"/>
+<g class="carShell">
+<path fill="url(#lightTrail)" d="M-45 76H97v7H-45z M-120 88H70v3H-120z M-70 104H65v2H-70z"/>
+<path fill="url(#headBeam)" d="M400 87L515 72V128L401 97Z"/>
+<path fill="#10152d" d="M77 69l-9-18h12l13 18zm-30-24h69l-3 8H55z"/>
+<path fill="#ff654e" d="M47 44h71l-4 4H49z"/>
+<path fill="#090d21" d="M53 79h353l17 39-44 11H111l-50-11z"/>
+<path fill="url(#scarlet)" stroke="#7c1234" stroke-width="2" d="M51 74L58 64L122 55Q151 43 184 30Q220 19 274 30L340 64Q392 70 420 86L432 113L424 124H393Q393 77 354 75Q314 74 311 125H163Q163 77 124 75Q85 74 82 122L52 115L45 96Z"/>
+<path fill="#ff9d73" d="M54 70L132 57L182 33L128 61ZM284 38L340 64L391 73L331 67Z"/>
+<path fill="url(#carGlass)" stroke="#161931" stroke-width="3" d="M144 57L187 35Q228 26 271 35L325 64L185 61Z"/>
+<path fill="#10152c" d="M207 32L195 62H181L197 33ZM263 33L297 64H311L274 34Z"/>
+<path fill="#fff0bd" opacity=".5" d="M194 36Q224 28 270 35L292 48L266 38Q222 32 194 36Z"/>
+<path fill="#ffb37f" d="M168 70L294 70L325 76L277 74L167 73Z"/>
+<path fill="#990f33" d="M168 87L302 81L283 111L202 115Z"/>
+<path fill="#1b1830" d="M165 84L203 88L181 109ZM161 120L311 115L312 126H162ZM387 107L430 104L426 119H394Z"/>
+<path fill="#ff4b47" d="M169 123L307 118L305 121L170 126Z"/>
+<path fill="none" stroke="#811539" stroke-width="1.7" d="M209 65L196 84L211 112L281 109L305 76L298 66"/>
+<path fill="#101630" d="M212 75h21l-2 4h-21ZM291 72l-5-12h20l-2 10Z"/>
+<path fill="#ff594e" d="M284 59q8-6 22-1l2 7h-23Z"/>
+<path fill="#32132f" d="M49 74L90 71L76 91H47Z"/>
+<path fill="#ff3350" d="M49 76L86 74L78 87H48Z"/>
+<path fill="#ffe3a1" d="M50 77H80L77 81H49Z"/>
+<path fill="#242340" d="M381 80L421 86L427 100L399 96Z"/>
+<path fill="#fffbe7" d="M388 83L419 88L423 95L401 92Z"/>
+<path fill="#0b1129" d="M390 120H437L434 127H390ZM48 112L84 117V125L54 120Z"/>
+<path fill="none" stroke="#ff9575" stroke-width="2" d="M80 107Q89 71 128 73Q151 75 161 103M313 104Q324 69 360 73Q378 74 392 99"/>
+</g>
+<use href="#rim" x="123" y="111"/><use href="#rim" x="353" y="111"/>
+</svg>
+</div>
+<div class="launchBody">
+<h1 class="desktopOnly">TURBO ROAD</h1>
+<p class="owner">Developer: <strong>Sreehari</strong></p>
+<p class="desktopOnly">Welcome to the ultimate 3D racing game!</p>
+<div class="loadStatus" role="status">
+<span id="loadMessage">Loading Turbo Road…</span>
+<div class="loadingTrack"></div>
+<button id="retryLoad" onclick="location.reload()" hidden>TRY AGAIN</button>
+</div>
+<div id="steeringSetup" hidden>
+<button id="tiltSwitch" aria-pressed="false">ENABLE TILT</button>
+<p id="steeringStatus" role="status">Tap either side of the road to change lanes, or hold your phone level and enable tilt.</p>
+</div>
+<fieldset class="launchActions" disabled>
+<button class="startRace" onclick="startGame()">START RACE <span class="mobileOnly" aria-hidden="true">»</span><span class="desktopOnly">🏁</span></button>
+<button class="openGarage" onclick="openGarage()"><span class="desktopOnly">OPEN </span>GARAGE <span class="desktopOnly">🚘</span></button>
+</fieldset>
+<details class="launchHelp" open>
+<summary>How to play</summary>
 <p>Night drive starts at 3 km. Follow the reflectors until daylight returns at 5 km.</p>
-<button onclick="startGame()">START RACE 🏁</button>
-<button onclick="openGarage()">OPEN GARAGE 🚘</button>
-<p>Controls: Arrow keys or A/D to steer.<br>
+<p id="keyboardHelp">Controls: Arrow keys or A/D to steer.<br>
 Press M to switch between Auto and Manual.<br>
 Use W/S to shift in Manual.</p>
 <p>Collect a blue ⚡ for every 1 km driven without nitro.<br>
-Press Space to spend one charge for a 15-second boost.</p>
+Tap Nitro or press Space for a 15-second boost.</p>
+</details>
+</div>
+</div>
 </div>
 <div class="card" id="garage">
 <h1>🏎️ CAR GARAGE</h1>
@@ -302,8 +545,23 @@ Press Space to spend one charge for a 15-second boost.</p>
 </div>
 </div>
 <script type="module">
-import * as THREE from
-'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const launchMenu=document.getElementById("mainMenu");
+const launchHelp=launchMenu.querySelector(".launchHelp");
+const compactMenu=matchMedia("(max-width:680px), (pointer:coarse), (max-height:520px) and (orientation:landscape)");
+launchHelp.open=!compactMenu.matches;
+compactMenu.addEventListener("change",()=>{launchHelp.open=!compactMenu.matches;});
+let THREE,renderer;
+try{
+THREE=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
+renderer=new THREE.WebGLRenderer({antialias:true});
+}catch(error){
+document.getElementById("loadMessage").textContent=THREE
+? "Couldn’t start 3D graphics. Check that WebGL is enabled."
+: "Couldn’t load the game. Check your internet connection.";
+launchMenu.querySelector(".loadingTrack").hidden=true;
+document.getElementById("retryLoad").hidden=false;
+throw error;
+}
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x91c9ed);
 scene.fog = new THREE.Fog(0x91c9ed,60,220);
@@ -312,8 +570,7 @@ const camera = new THREE.PerspectiveCamera(
 );
 camera.position.set(0,8,18);
 camera.lookAt(0,1,-9);
-const renderer = new THREE.WebGLRenderer({antialias:true});
-renderer.setSize(innerWidth,innerHeight);
+renderer.setSize(innerWidth,innerHeight,false);
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.shadowMap.enabled=true;
 document.body.prepend(renderer.domElement);
@@ -916,6 +1173,100 @@ const time=minutes+":"+String(seconds%60).padStart(2,"0");
 if(timer.textContent!==time)timer.textContent=time;
 }
 const lanes=[-5,0,5];
+const steeringSetup=document.getElementById("steeringSetup");
+const steeringStatus=document.getElementById("steeringStatus");
+const tiltSwitch=document.getElementById("tiltSwitch");
+const useTouch=document.getElementById("useTouch");
+const touchDevice=navigator.maxTouchPoints>0 || matchMedia("(pointer:coarse)").matches;
+steeringSetup.hidden=!touchDevice;
+document.getElementById("keyboardHelp").hidden=touchDevice;
+let targetLane=null;
+let tiltEnabled=false;
+let neutralTilt=null;
+let lastAngle=null;
+let sensorTimeout;
+function useTouchSteering(message="Tap either side of the road to change lanes."){
+clearTimeout(sensorTimeout);
+window.removeEventListener("deviceorientation",onTilt);
+tiltEnabled=false;
+neutralTilt=null;
+targetLane=null;
+tiltSwitch.disabled=false;
+tiltSwitch.textContent="ENABLE TILT";
+tiltSwitch.setAttribute("aria-pressed","false");
+useTouch.hidden=true;
+steeringStatus.textContent=message;
+if(running)notify("Tap left or right to steer");
+}
+function onTilt(event){
+if(!Number.isFinite(event.gamma)||!Number.isFinite(event.beta))return;
+const angle=screen.orientation?.angle ?? window.orientation ?? 0;
+const rad=Math.PI/180;
+// Project gravity onto the screen's horizontal axis in either orientation.
+const beta=event.beta*rad;
+const sideways=Math.sin(event.gamma*rad)*Math.cos(beta)*Math.cos(angle*rad)
+  +Math.sin(beta)*Math.sin(angle*rad);
+const tilt=Math.asin(THREE.MathUtils.clamp(sideways,-1,1))/rad;
+if(neutralTilt===null||angle!==lastAngle){
+clearTimeout(sensorTimeout);
+lastAngle=angle;
+neutralTilt=THREE.MathUtils.clamp(tilt,-6,6);
+targetLane=0;
+tiltEnabled=true;
+tiltSwitch.disabled=false;
+tiltSwitch.textContent="DISABLE TILT";
+tiltSwitch.setAttribute("aria-pressed","true");
+useTouch.hidden=false;
+steeringStatus.textContent="Tilt left or right to change lanes. Level your phone to return to the centre.";
+return;
+}
+if(!running)return;
+// Separate thresholds keep tiny movements from switching lanes repeatedly.
+const lean=tilt-neutralTilt;
+if(lean>=10)targetLane=lanes[2];
+else if(lean<=-10)targetLane=lanes[0];
+else if(Math.abs(lean)<5)targetLane=lanes[1];
+}
+function listenForTilt(){
+clearTimeout(sensorTimeout);
+sensorTimeout=setTimeout(()=>useTouchSteering("No sensor readings. Tap either side of the road to steer."),3000);
+window.addEventListener("deviceorientation",onTilt);
+}
+tiltSwitch.addEventListener("click",async()=>{
+if(tiltEnabled)return useTouchSteering();
+if(!window.isSecureContext)return useTouchSteering("Tilt needs HTTPS. Tap either side of the road to steer.");
+const orientation=window.DeviceOrientationEvent;
+if(!orientation)return useTouchSteering("Tilt unavailable. Tap either side of the road to steer.");
+tiltSwitch.disabled=true;
+steeringStatus.textContent="Hold your phone level while tilt starts…";
+try{
+// Safari requires this request to happen directly inside the tap handler.
+if(typeof orientation.requestPermission==="function" && await orientation.requestPermission()!=="granted"){
+return useTouchSteering("Motion access denied. Tap either side of the road to steer.");
+}
+listenForTilt();
+}catch{
+useTouchSteering("Could not enable tilt. Tap either side of the road to steer.");
+}
+});
+useTouch.addEventListener("click",()=>useTouchSteering());
+renderer.domElement.addEventListener("pointerdown",event=>{
+if(!running||tiltEnabled||!event.isPrimary||event.button!==0)return;
+if(!touchDevice&&event.pointerType==="mouse")return;
+const direction=event.clientX<innerWidth/2 ? -1 : 1;
+const current=targetLane ?? Math.round(player.position.x/5)*5;
+targetLane=THREE.MathUtils.clamp(current+direction*5,lanes[0],lanes[2]);
+});
+function steer(dt){
+const step=9*dt;
+if(left||right){
+targetLane=null;
+player.position.x+=(Number(right)-Number(left))*step;
+}else if(targetLane!==null){
+player.position.x+=THREE.MathUtils.clamp(targetLane-player.position.x,-step,step);
+}
+player.position.x=THREE.MathUtils.clamp(player.position.x,-5.5,5.5);
+}
 const nitroSpeed=55;
 // 2007 Mazda MX-5 5MT ratios, scaled to each car's fifth-gear top speed.
 // https://news.mazdausa.com/download/2007-MX-5-Spec.pdf#page=14
@@ -1140,6 +1491,7 @@ nextNitroAt=nitroInterval;
 survivalMs=0;
 updateTimer();
 left=right=false;
+targetLane=null;
 camera.position.x=0;
 document.getElementById("toast").textContent="";
 speed=0;
@@ -1166,12 +1518,16 @@ resumeRace();
 };
 function resumeRace(){
 running=true;
+if(tiltEnabled && neutralTilt===null)listenForTilt();
 document.getElementById("overlay").style.display="none";
 last=performance.now();
 frameId=requestAnimationFrame(loop);
 }
 function gameOver(){
 running=false;
+launchMenu.classList.remove("launch","ready");
+window.removeEventListener("deviceorientation",onTilt);
+neutralTilt=null;
 updateHUD();
 document.getElementById("overlay").style.display="flex";
 document.getElementById("mainMenu").innerHTML=`
@@ -1181,6 +1537,7 @@ document.getElementById("mainMenu").innerHTML=`
 <p>Score: ${Math.floor(score)}<br>Coins collected: ${raceCoins}</p>
 <button onclick="startGame()">RACE AGAIN</button>
 <button onclick="openGarage()">GARAGE</button>`;
+document.getElementById("mainMenu").append(steeringSetup);
 }
 function advanceClock(now){
 const elapsed=Math.max(0,now-last);
@@ -1204,9 +1561,7 @@ if(!running)return;
 // Limit physics steps on slow frames while counting real time on the clock.
 const dt=Math.min(advanceClock(now)/1000,.04);
 updateTransmission(dt);
-if(left)player.position.x-=9*dt;
-if(right)player.position.x+=9*dt;
-player.position.x=THREE.MathUtils.clamp(player.position.x,-5.5,5.5);
+steer(dt);
 // Convert km/h to metres per frame so collisions stay within reach.
 const movement=speed/3.6*dt;
 distanceMetres+=movement;
@@ -1406,11 +1761,14 @@ window.addEventListener("resize",()=>{
 camera.aspect=innerWidth/innerHeight;
 camera.updateProjectionMatrix();
 fitSkyline();
-renderer.setSize(innerWidth,innerHeight);
+renderer.setSize(innerWidth,innerHeight,false);
 renderer.render(scene,camera);
 });
 renderer.render(scene,camera);
 updateHUD();
+launchMenu.querySelector(".loadStatus").hidden=true;
+launchMenu.querySelector(".launchActions").disabled=false;
+launchMenu.classList.add("ready");
 </script>
 </body>
 </html>
